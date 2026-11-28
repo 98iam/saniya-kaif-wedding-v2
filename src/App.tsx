@@ -280,14 +280,14 @@ export function App() {
       </section>
 
       {/* ============================================================
-          CHAPTER 2 & 3 (~560dvh): LONG CANDLELIT ARCHWAY -> PAGE 2 & PAGE 3
+          CHAPTER 2 & 3 (~780dvh): 30-SECOND MAHAL FLIGHT -> PAGE 2 & PAGE 3
          ============================================================ */}
       <section ref={palaceZoneRef} className="relative bg-[#141210]">
         <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
           <div className="relative mx-auto h-full w-full max-w-[480px] md:border-x md:border-[#B68D40]/15">
             <ScrollSequenceCanvas
               basePath="frames/palace"
-              frameCount={240}
+              frameCount={420}
               triggerRef={palaceZoneRef}
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#141210]/70 via-[#141210]/20 to-[#141210]/85" />
@@ -295,26 +295,31 @@ export function App() {
         </div>
 
         <div className="relative z-10 -mt-[100dvh]">
-          {/* Extended 3D Palace Archway Flight before Card 2 */}
-          <div className="flex h-[120dvh] flex-col items-center justify-center px-6 text-center">
+          {/* Beat 2A: Entering the Mahal Archway (180dvh) */}
+          <div className="flex h-[90dvh] flex-col items-center justify-center px-6 text-center">
             <p className="font-display text-[11px] tracking-[0.26em] uppercase text-[#B68D40]">
               Insha Allah
             </p>
             <p className="mt-2 font-script text-4xl text-[#F5F0E6]">
-              The Ceremony
+              Entering the Mahal
+            </p>
+          </div>
+          <div className="flex h-[90dvh] items-center justify-center px-6 text-center">
+            <p className="font-serif text-base italic text-[#F5F0E6]/75">
+              Candlelit archways &amp; floating rose petals...
             </p>
           </div>
 
           {/* Card 2: Nikah Programme (Page 2 of PDF) */}
-          <div className="mx-auto flex min-h-[140dvh] max-w-[460px] flex-col items-center justify-center px-4 py-14">
+          <div className="mx-auto flex min-h-[150dvh] max-w-[460px] flex-col items-center justify-center px-4 py-14">
             <p className="mb-4 font-display text-[10px] tracking-[0.24em] uppercase text-[#B68D40]">
               Nikah &amp; Dinner
             </p>
             <CardPageTwo />
           </div>
 
-          {/* Extended Lantern Courtyard Glide between Card 2 and Card 3 */}
-          <div className="flex h-[110dvh] flex-col items-center justify-center px-6 text-center">
+          {/* Beat 2B: Gliding deeper past the reflecting pool into the inner courtyard (180dvh) */}
+          <div className="flex h-[90dvh] flex-col items-center justify-center px-6 text-center">
             <p className="font-display text-[11px] tracking-[0.26em] uppercase text-[#B68D40]">
               Together As One Family
             </p>
@@ -322,16 +327,22 @@ export function App() {
               Honouring our elders &amp; loved ones
             </p>
           </div>
+          <div className="h-[90dvh]" aria-hidden="true" />
 
           {/* Card 3: Family Compliments & Kids' Sweet Words (Page 3 of PDF) */}
-          <div className="mx-auto flex min-h-[140dvh] max-w-[460px] flex-col items-center justify-center px-4 py-14">
+          <div className="mx-auto flex min-h-[150dvh] max-w-[460px] flex-col items-center justify-center px-4 py-14">
             <p className="mb-4 font-display text-[10px] tracking-[0.24em] uppercase text-[#B68D40]">
               Family &amp; Blessings
             </p>
             <CardPageThree />
           </div>
 
-          <div className="h-[50dvh]" aria-hidden="true" />
+          {/* Beat 2C: Final approach to the glowing marble pavilion (120dvh) */}
+          <div className="flex h-[120dvh] items-center justify-center px-6 text-center">
+            <p className="font-serif text-base italic text-[#F5F0E6]/75">
+              Into the heart of the celebration...
+            </p>
+          </div>
         </div>
       </section>
 

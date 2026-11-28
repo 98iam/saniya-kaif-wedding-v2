@@ -36,12 +36,29 @@ export const ScrollSequenceCanvas: React.FC<ScrollSequenceCanvasProps> = ({
     if (!ctx) return;
 
     let loaded = 0;
-    const imgs: HTMLImageElement[] = new Array(frameCount);
+    let destroyed = false;
+    const imgs: (HTMLImageElement | null)[] = new Array(frameCount).fill(null);
+
+    const findNearestReady = (index: number): HTMLImageElement | null => {
+      const clamped = Math.max(0, Math.min(frameCount - 1, Math.round(index)));
+      const direct = imgs[clamped];
+      if (direct && direct.complete && direct.naturalWidth > 0) return direct;
+      for (let offset = 1; offset < frameCount; offset++) {
+        if (clamped - offset >= 0) {
+          const prev = imgs[clamped - offset];
+          if (prev && prev.complete && prev.naturalWidth > 0) return prev;
+        }
+        if (clamped + offset < frameCount) {
+          const next = imgs[clamped + offset];
+          if (next && next.complete && next.naturalWidth > 0) return next;
+        }
+      }
+      return null;
+    };
 
     const drawFrame = (index: number) => {
-      const clamped = Math.max(0, Math.min(frameCount - 1, Math.round(index)));
-      const img = imgs[clamped];
-      if (!img || !img.complete || img.naturalWidth === 0) return;
+      const img = findNearestReady(index);
+      if (!img) return;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
@@ -75,21 +92,39 @@ export const ScrollSequenceCanvas: React.FC<ScrollSequenceCanvasProps> = ({
       ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
     };
 
+    // Load keyframes first, then fill all remaining frames with bounded concurrency (8)
+    const order: number[] = [];
+    for (let i = 0; i < frameCount; i += 6) order.push(i);
     for (let i = 0; i < frameCount; i++) {
+      if (i % 6 !== 0) order.push(i);
+    }
+
+    let cursor = 0;
+    const pump = () => {
+      if (destroyed || cursor >= order.length) return;
+      const i = order[cursor++];
       const img = new Image();
       const num = String(i + 1).padStart(4, "0");
       img.src = `${basePath}/frame_${num}.webp`;
-      img.onload = () => {
+      const done = () => {
+        if (destroyed) return;
         loaded += 1;
         onLoadProgress?.(loaded / frameCount);
-        if (i === 0) {
+        if (i === 0 || loaded === 1) {
           drawFrame(frameObj.current.frame);
         }
+        pump();
       };
+      img.onload = done;
+      img.onerror = done;
       imgs[i] = img;
+    };
+
+    for (let c = 0; c < Math.min(8, order.length); c++) {
+      pump();
     }
 
-    imagesRef.current = imgs;
+    imagesRef.current = imgs as HTMLImageElement[];
 
     const handleResize = () => drawFrame(frameObj.current.frame);
     window.addEventListener("resize", handleResize);
@@ -109,6 +144,7 @@ export const ScrollSequenceCanvas: React.FC<ScrollSequenceCanvasProps> = ({
     });
 
     return () => {
+      destroyed = true;
       window.removeEventListener("resize", handleResize);
       tween.scrollTrigger?.kill();
       tween.kill();
